@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMPLESHOP — 깔끔한 쇼핑</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ── 헤더 ──────────────────────────────────── -->
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <a href="#" class="logo">SIMPLE<span>SHOP</span></a>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="상품명, 카테고리 검색…" aria-label="상품 검색" />
+        <button type="button" aria-label="검색">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="icon-btn" aria-label="장바구니 열기" id="cartOpenBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span class="cart-badge" id="cartBadge" aria-live="polite"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── 카테고리 네비게이션 ────────────────── -->
+<nav class="category-nav" aria-label="카테고리">
+  <div class="container">
+    <ul class="cat-list" id="catList">
+      <li><button class="cat-btn active" data-cat="전체">전체 <span class="cat-count" id="cnt-전체">16</span></button></li>
+      <li><button class="cat-btn" data-cat="의류">의류 <span class="cat-count" id="cnt-의류"></span></button></li>
+      <li><button class="cat-btn" data-cat="액세서리">액세서리 <span class="cat-count" id="cnt-액세서리"></span></button></li>
+      <li><button class="cat-btn" data-cat="생활용품">생활용품 <span class="cat-count" id="cnt-생활용품"></span></button></li>
+      <li><button class="cat-btn" data-cat="식품">식품 <span class="cat-count" id="cnt-식품"></span></button></li>
+      <li><button class="cat-btn" data-cat="뷰티">뷰티 <span class="cat-count" id="cnt-뷰티"></span></button></li>
+      <li><button class="cat-btn" data-cat="전자기기">전자기기 <span class="cat-count" id="cnt-전자기기"></span></button></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ── 히어로 배너 ────────────────────────── -->
+<section class="hero" aria-label="메인 배너">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <div class="hero-eyebrow">
+          <span class="dot"></span>
+          2026 Spring/Summer
+        </div>
+        <h1>깔끔하게 고른다,<br><em>마음에 드는 것만</em></h1>
+        <p class="hero-desc">불필요한 것은 걷어내고<br>당신이 원하는 상품만 선명하게.</p>
+        <div class="hero-cta-row">
+          <a href="#all-products" class="btn-primary">
+            지금 쇼핑하기
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M5 12h14M12 5l7 7-7 7"/>
+            </svg>
+          </a>
+          <a href="#popular" class="btn-ghost">인기 상품 보기</a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><strong>16+</strong><span>상품</span></div>
+          <div class="hero-stat"><strong>5만↑</strong><span>무료배송</span></div>
+          <div class="hero-stat"><strong>7일</strong><span>무료반품</span></div>
+        </div>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <div class="hero-promo-card">
+          <div class="icon">🎧</div>
+          <div class="info">
+            <strong>무선 이어폰</strong>
+            <span>전자기기 베스트셀러</span>
+          </div>
+          <span class="badge-right">-26%</span>
+        </div>
+        <div class="hero-promo-card">
+          <div class="icon">🧥</div>
+          <div class="info">
+            <strong>캐시미어 니트</strong>
+            <span>의류 TOP 랭킹 1위</span>
+          </div>
+          <span class="badge-right">-27%</span>
+        </div>
+        <div class="hero-promo-card">
+          <div class="icon">🧴</div>
+          <div class="info">
+            <strong>수분 세럼 30ml</strong>
+            <span>뷰티 추천 상품</span>
+          </div>
+          <span class="badge-right">NEW</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 인기 상품 ───────────────────────────── -->
+<section class="section" id="popular">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">
+        인기 상품
+        <span class="section-badge">BEST</span>
+      </h2>
+      <a href="#all-products" class="section-more">
+        전체 보기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-row" id="popularGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 추천 상품 ───────────────────────────── -->
+<section class="section" id="recommend">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">
+        추천 상품
+        <span class="section-badge green">PICK</span>
+      </h2>
+      <a href="#all-products" class="section-more">
+        전체 보기
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+    <div class="hscroll-wrap">
+      <div class="hscroll-row" id="recommendGrid"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ── 전체 상품 ───────────────────────────── -->
+<section class="section" id="all-products">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">전체 상품</h2>
+    </div>
+    <div class="all-products-bar">
+      <p class="product-count">총 <strong id="productCountNum">16</strong>개 상품</p>
+      <select class="sort-select" id="sortSelect" aria-label="정렬">
+        <option value="default">기본 순</option>
+        <option value="price-asc">낮은 가격 순</option>
+        <option value="price-desc">높은 가격 순</option>
+        <option value="discount">할인율 순</option>
+      </select>
+    </div>
+    <div class="product-grid" id="allGrid"></div>
+  </div>
+</section>
+
+<!-- ── 푸터 ─────────────────────────────────── -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-logo">SIMPLE<span>SHOP</span></div>
+        <p class="footer-desc">깔끔하고 신뢰할 수 있는 쇼핑 경험.<br>고객 만족을 최우선으로 생각합니다.</p>
+      </div>
+      <div class="footer-col">
+        <h4>쇼핑 안내</h4>
+        <ul>
+          <li><a href="#">배송 안내</a></li>
+          <li><a href="#">교환·반품</a></li>
+          <li><a href="#">사이즈 가이드</a></li>
+          <li><a href="#">적립금 안내</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>고객센터</h4>
+        <ul>
+          <li><a href="#">자주 묻는 질문</a></li>
+          <li><a href="#">1:1 문의</a></li>
+          <li><a href="#">공지사항</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>회사 정보</h4>
+        <ul>
+          <li><a href="#">회사 소개</a></li>
+          <li><a href="#">이용약관</a></li>
+          <li><a href="#">개인정보처리방침</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SIMPLESHOP. All rights reserved.</span>
+      <span>사업자등록번호: 000-00-00000 | 대표: 홍길동</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ── 장바구니 사이드바 ─────────────────── -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-sidebar" id="cartSidebar" aria-label="장바구니">
+  <div class="cart-header">
+    <h2>장바구니</h2>
+    <button class="cart-close" id="cartCloseBtn" aria-label="닫기">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M18 6L6 18M6 6l12 12"/>
+      </svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <span class="empty-icon">🛒</span>
+      <p>장바구니가 비어 있습니다.</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-summary">
+      <div class="cart-row"><span>상품 합계</span><span id="cartSubtotal">₩0</span></div>
+      <div class="cart-row"><span>배송비</span><span id="cartShipping">₩3,000</span></div>
+      <div class="cart-row total"><span>최종 합계</span><span id="cartTotal">₩3,000</span></div>
+    </div>
+    <button class="checkout-btn" type="button" id="checkoutBtn">주문하기</button>
+  </div>
+</aside>
+
+<!-- ── 챗봇 위젯 ───────────────────────────── -->
+<div class="chat-widget" id="chatWidget">
+  <div class="chat-panel" id="chatPanel" role="dialog" aria-label="고객 상담 챗봇" aria-hidden="true">
+    <div class="chat-panel-header">
+      <span class="online-dot"></span>
+      고객 상담 챗봇
+      <span class="sub">평균 1분 내 응답</span>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-quick-btns" id="quickBtns">
+      <button class="quick-btn" data-q="배송은 얼마나 걸리나요?">📦 배송 기간</button>
+      <button class="quick-btn" data-q="교환/반품은 어떻게 하나요?">🔄 교환·반품</button>
+      <button class="quick-btn" data-q="무료배송 기준이 있나요?">🚚 무료배송</button>
+      <button class="quick-btn" data-q="사이즈 문의가 있어요">📏 사이즈</button>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="메시지를 입력하세요…" aria-label="채팅 메시지 입력" />
+      <button type="button" class="chat-send-btn" id="chatSendBtn" aria-label="전송">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m22 2-7 20-4-9-9-4 20-7z"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <button type="button" class="chat-toggle" id="chatToggle" aria-expanded="false" aria-controls="chatPanel" title="채팅 열기/닫기">
+    <span class="visually-hidden" id="chatToggleLabel">채팅 열기</span>
+    <svg class="icon-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+    </svg>
+    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M18 6L6 18M6 6l12 12"/>
+    </svg>
+  </button>
+</div>
+
+<!-- ── 맨 위로 버튼 ───────────────────────── -->
+<button type="button" class="back-to-top" id="backToTop" aria-label="맨 위로">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+    <path d="M18 15l-6-6-6 6"/>
+  </svg>
+</button>
+
+<!-- ── 토스트 ─────────────────────────────── -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
