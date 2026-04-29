@@ -194,41 +194,40 @@
       : '<span class="product-price">' + fmt(p.price) + '</span>';
 
     return '<div class="product-card" data-id="' + p.id + '">' +
-      '<div class="thumb-wrap">' +
+      '<div class="thumb-wrap card-link" data-id="' + p.id + '">' +
         productThumbHTML(p) +
         rankBadge +
         '<div class="card-overlay">' +
-          '<button class="card-add-btn" data-id="' + p.id + '" aria-label="장바구니에 담기">' +
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-              '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>' +
-              '<line x1="3" y1="6" x2="21" y2="6"/>' +
-              '<path d="M16 10a4 4 0 0 1-8 0"/>' +
-            '</svg>' +
-            '담기' +
-          '</button>' +
+          '<span class="card-view-btn">자세히 보기</span>' +
         '</div>' +
       '</div>' +
       '<div class="product-info">' +
         '<div class="product-category">' + p.cat + '</div>' +
-        '<div class="product-name">' + p.name + '</div>' +
+        '<div class="product-name card-link" data-id="' + p.id + '">' + p.name + '</div>' +
         '<div class="product-price-row">' + priceRow + '</div>' +
         '<div class="product-tag-row">' + tagHTML(p.tags) + '</div>' +
+        '<button class="card-cart-btn" data-id="' + p.id + '" aria-label="장바구니에 담기">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+            '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>' +
+            '<line x1="3" y1="6" x2="21" y2="6"/>' +
+            '<path d="M16 10a4 4 0 0 1-8 0"/>' +
+          '</svg>' +
+          '장바구니 담기' +
+        '</button>' +
       '</div>' +
     '</div>';
   }
 
   function attachCardEvents(container) {
-    // 카드 영역 클릭 → 장바구니 추가
-    container.querySelectorAll(".product-card").forEach(function (card) {
-      card.addEventListener("click", function (e) {
-        if (e.target.closest(".card-add-btn")) return; // 버튼은 별도 처리
-        var id = Number(card.dataset.id);
-        var p = products.find(function (x) { return x.id === id; });
-        if (p) addToCart(p);
+    // 이미지/이름 클릭 → 상품 상세 페이지 이동
+    container.querySelectorAll(".card-link").forEach(function (el) {
+      el.addEventListener("click", function (e) {
+        var id = el.dataset.id;
+        window.location.href = "product.html?id=" + id;
       });
     });
-    // "담기" 오버레이 버튼
-    container.querySelectorAll(".card-add-btn").forEach(function (btn) {
+    // "장바구니 담기" 버튼
+    container.querySelectorAll(".card-cart-btn").forEach(function (btn) {
       btn.addEventListener("click", function (e) {
         e.stopPropagation();
         var id = Number(btn.dataset.id);

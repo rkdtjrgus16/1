@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>상품 상세 — SIMPLESHOP 여름 컬렉션</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    /* ── 상품 상세 전용 스타일 ─────────────────── */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: var(--text-sm);
+      color: var(--clr-text-muted);
+      padding: var(--sp-5) 0 0;
+    }
+    .breadcrumb a { transition: color var(--ease); }
+    .breadcrumb a:hover { color: var(--clr-primary); }
+    .breadcrumb svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    /* 상품 레이아웃 */
+    .product-detail {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-12);
+      padding: var(--sp-8) 0 var(--sp-16);
+      align-items: start;
+    }
+    @media (max-width: 760px) {
+      .product-detail { grid-template-columns: 1fr; gap: var(--sp-6); }
+    }
+
+    /* 이미지 갤러리 */
+    .pd-gallery { position: sticky; top: 84px; }
+    .pd-main-img {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--r-xl);
+      overflow: hidden;
+      background: var(--clr-surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8rem;
+    }
+    .pd-main-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 상품 정보 */
+    .pd-info { display: flex; flex-direction: column; gap: var(--sp-5); }
+    .pd-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--clr-primary);
+      background: var(--clr-primary-light);
+      padding: 3px 10px;
+      border-radius: var(--r-full);
+      width: fit-content;
+    }
+    .pd-name {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .pd-price-block { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; }
+    .pd-price {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--clr-text);
+    }
+    .pd-discount {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--clr-danger);
+      background: #fef2f2;
+      padding: 2px 8px;
+      border-radius: var(--r-sm);
+    }
+    .pd-original {
+      font-size: var(--text-base);
+      color: var(--clr-text-muted);
+      text-decoration: line-through;
+    }
+    .pd-saving {
+      font-size: var(--text-sm);
+      color: var(--clr-success);
+      font-weight: 600;
+    }
+
+    .pd-tags { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+    .pd-divider {
+      border: none;
+      border-top: 1px solid var(--clr-border);
+    }
+
+    /* 배송 정보 */
+    .pd-delivery-info {
+      background: var(--clr-surface-2);
+      border-radius: var(--r-md);
+      padding: var(--sp-4) var(--sp-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
+    }
+    .pd-delivery-row {
+      display: flex;
+      gap: var(--sp-3);
+      font-size: var(--text-sm);
+    }
+    .pd-delivery-row .label {
+      color: var(--clr-text-muted);
+      flex-shrink: 0;
+      width: 60px;
+    }
+    .pd-delivery-row .value { color: var(--clr-text); font-weight: 500; }
+    .pd-delivery-row .value.free { color: var(--clr-success); font-weight: 700; }
+
+    /* 수량 선택 */
+    .pd-qty-section { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .pd-qty-label { font-size: var(--text-sm); font-weight: 600; color: var(--clr-text-sub); }
+    .pd-qty-control {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      width: fit-content;
+    }
+    .pd-qty-btn {
+      width: 36px; height: 36px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--clr-border);
+      font-size: 1.1rem;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--clr-text-sub);
+      transition: background var(--ease), color var(--ease), border-color var(--ease);
+    }
+    .pd-qty-btn:hover { background: var(--clr-primary); color: #fff; border-color: var(--clr-primary); }
+    .pd-qty-num {
+      font-size: var(--text-md);
+      font-weight: 700;
+      min-width: 32px;
+      text-align: center;
+    }
+
+    /* 총 금액 */
+    .pd-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--sp-4) 0;
+      border-top: 1px dashed var(--clr-border);
+    }
+    .pd-total-row span:first-child { font-size: var(--text-sm); color: var(--clr-text-sub); }
+    .pd-total-price { font-size: 1.4rem; font-weight: 800; color: var(--clr-primary); }
+
+    /* CTA 버튼 */
+    .pd-actions { display: flex; flex-direction: column; gap: var(--sp-3); }
+    .pd-order-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--clr-primary);
+      color: #fff;
+      border-radius: var(--r-md);
+      font-size: var(--text-md);
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      transition: background var(--ease), transform var(--ease);
+    }
+    .pd-order-btn:hover { background: var(--clr-primary-dark); transform: translateY(-1px); }
+    .pd-order-btn:active { transform: translateY(0); }
+    .pd-order-btn svg { width: 18px; height: 18px; }
+    .pd-cart-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--clr-surface);
+      color: var(--clr-text);
+      border: 2px solid var(--clr-border);
+      border-radius: var(--r-md);
+      font-size: var(--text-base);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--sp-2);
+      transition: background var(--ease), border-color var(--ease), color var(--ease);
+    }
+    .pd-cart-btn:hover { border-color: var(--clr-primary); color: var(--clr-primary); }
+    .pd-cart-btn svg { width: 17px; height: 17px; }
+
+    /* ── 주문 폼 (바로 주문하기 클릭 시 표시) ──── */
+    .order-form-wrap {
+      margin-top: var(--sp-8);
+      border-top: 2px solid var(--clr-border);
+      padding-top: var(--sp-8);
+      display: none;
+    }
+    .order-form-wrap.visible { display: block; }
+    .order-form-wrap h2 {
+      font-size: var(--text-xl);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: var(--sp-6);
+    }
+    .order-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--sp-5);
+    }
+    @media (max-width: 600px) { .order-form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: var(--sp-2); }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label { font-size: var(--text-sm); font-weight: 600; color: var(--clr-text-sub); }
+    .form-group label .required { color: var(--clr-danger); margin-left: 2px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: 1.5px solid var(--clr-border);
+      border-radius: var(--r-md);
+      padding: 11px 14px;
+      font-size: var(--text-base);
+      font-family: inherit;
+      outline: none;
+      transition: border-color var(--ease), box-shadow var(--ease);
+      background: var(--clr-surface);
+      color: var(--clr-text);
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--clr-primary);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    /* 결제 수단 */
+    .payment-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--sp-3);
+    }
+    @media (max-width: 480px) { .payment-options { grid-template-columns: 1fr 1fr; } }
+    .payment-opt {
+      border: 2px solid var(--clr-border);
+      border-radius: var(--r-md);
+      padding: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-2);
+      cursor: pointer;
+      transition: border-color var(--ease), background var(--ease);
+    }
+    .payment-opt:hover { border-color: var(--clr-primary); background: var(--clr-primary-light); }
+    .payment-opt.selected { border-color: var(--clr-primary); background: var(--clr-primary-light); }
+    .payment-opt .pay-icon { font-size: 1.6rem; }
+    .payment-opt .pay-label { font-size: var(--text-xs); font-weight: 600; color: var(--clr-text-sub); }
+    .payment-opt.selected .pay-label { color: var(--clr-primary); }
+    .payment-opt input[type="radio"] { display: none; }
+
+    /* 주문 요약 박스 */
+    .order-summary-box {
+      background: var(--clr-surface-2);
+      border-radius: var(--r-lg);
+      padding: var(--sp-5);
+      margin: var(--sp-6) 0;
+    }
+    .order-summary-box h3 { font-size: var(--text-base); font-weight: 700; margin-bottom: var(--sp-4); }
+    .os-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-sm);
+      padding: var(--sp-2) 0;
+      border-bottom: 1px solid var(--clr-border);
+      color: var(--clr-text-sub);
+    }
+    .os-row:last-child { border-bottom: none; }
+    .os-row.total { font-size: var(--text-md); font-weight: 800; color: var(--clr-text); padding-top: var(--sp-3); }
+    .os-row.total span:last-child { color: var(--clr-primary); }
+
+    .submit-order-btn {
+      width: 100%;
+      padding: 15px;
+      background: var(--clr-primary);
+      color: #fff;
+      border-radius: var(--r-md);
+      font-size: var(--text-md);
+      font-weight: 700;
+      transition: background var(--ease), transform var(--ease);
+    }
+    .submit-order-btn:hover { background: var(--clr-primary-dark); transform: translateY(-1px); }
+
+    /* 주문 완료 메시지 */
+    .order-success {
+      display: none;
+      text-align: center;
+      padding: var(--sp-16) var(--sp-8);
+    }
+    .order-success.visible { display: block; }
+    .order-success .success-icon { font-size: 3.5rem; margin-bottom: var(--sp-4); }
+    .order-success h2 { font-size: var(--text-2xl); font-weight: 800; margin-bottom: var(--sp-3); }
+    .order-success p { color: var(--clr-text-sub); margin-bottom: var(--sp-8); }
+    .back-shopping-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-2);
+      background: var(--clr-primary);
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 28px;
+      border-radius: var(--r-md);
+      transition: background var(--ease);
+    }
+    .back-shopping-btn:hover { background: var(--clr-primary-dark); }
+
+    /* 관련 상품 */
+    .related-section { padding: var(--sp-12) 0 var(--sp-16); border-top: 1px solid var(--clr-border); }
+    .related-section .section-title { margin-bottom: var(--sp-5); }
+
+    /* 상품 없음 */
+    .not-found {
+      text-align: center;
+      padding: var(--sp-16);
+      color: var(--clr-text-muted);
+    }
+    .not-found a { color: var(--clr-primary); text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+<!-- ── 헤더 ──────────────────────────────────── -->
+<header>
+  <div class="container">
+    <div class="header-inner">
+      <a href="index.html" class="logo">SIMPLE<span>SHOP</span></a>
+      <div class="search-box">
+        <input type="text" placeholder="상품명, 카테고리 검색…" aria-label="상품 검색"
+          onkeydown="if(event.key==='Enter'){window.location.href='index.html?q='+encodeURIComponent(this.value);}" />
+        <button type="button" aria-label="검색"
+          onclick="var v=this.previousElementSibling.value;if(v)window.location.href='index.html?q='+encodeURIComponent(v);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+        </button>
+      </div>
+      <div class="header-actions">
+        <a href="index.html" class="icon-btn" aria-label="쇼핑 계속하기" title="쇼핑 계속하기">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ── 메인 콘텐츠 ────────────────────────────── -->
+<main id="mainContent">
+  <div class="container">
+    <!-- 브레드크럼 -->
+    <nav class="breadcrumb" id="breadcrumb" aria-label="현재 위치">
+      <a href="index.html">홈</a>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      <span id="bcCat">카테고리</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      <span id="bcName">상품명</span>
+    </nav>
+
+    <!-- 상품 상세 -->
+    <div class="product-detail" id="productDetail">
+      <!-- JS로 채워짐 -->
+    </div>
+
+    <!-- 주문 폼 -->
+    <div class="order-form-wrap" id="orderFormWrap">
+      <h2>주문 정보 입력</h2>
+      <form id="orderForm" novalidate>
+        <div class="order-form-grid">
+          <div class="form-group">
+            <label>이름 <span class="required">*</span></label>
+            <input type="text" id="orderName" placeholder="홍길동" required />
+          </div>
+          <div class="form-group">
+            <label>연락처 <span class="required">*</span></label>
+            <input type="tel" id="orderPhone" placeholder="010-0000-0000" required />
+          </div>
+          <div class="form-group full">
+            <label>배송 주소 <span class="required">*</span></label>
+            <input type="text" id="orderAddr" placeholder="서울시 강남구 테헤란로 123" required />
+          </div>
+          <div class="form-group full">
+            <label>상세 주소</label>
+            <input type="text" id="orderAddrDetail" placeholder="아파트 동/호수, 건물명 등" />
+          </div>
+          <div class="form-group full">
+            <label>배송 메모</label>
+            <textarea id="orderMemo" placeholder="배송 시 요청 사항을 입력해 주세요."></textarea>
+          </div>
+          <div class="form-group full">
+            <label>결제 수단 <span class="required">*</span></label>
+            <div class="payment-options" id="paymentOptions">
+              <label class="payment-opt selected">
+                <input type="radio" name="payment" value="card" checked />
+                <span class="pay-icon">💳</span>
+                <span class="pay-label">신용카드</span>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="kakao" />
+                <span class="pay-icon">💛</span>
+                <span class="pay-label">카카오페이</span>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="naver" />
+                <span class="pay-icon">🟢</span>
+                <span class="pay-label">네이버페이</span>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="bank" />
+                <span class="pay-icon">🏦</span>
+                <span class="pay-label">계좌이체</span>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="phone" />
+                <span class="pay-icon">📱</span>
+                <span class="pay-label">휴대폰 결제</span>
+              </label>
+              <label class="payment-opt">
+                <input type="radio" name="payment" value="vbank" />
+                <span class="pay-icon">🏧</span>
+                <span class="pay-label">무통장 입금</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 주문 요약 -->
+        <div class="order-summary-box">
+          <h3>주문 요약</h3>
+          <div class="os-row"><span>상품</span><span id="osSummaryName">—</span></div>
+          <div class="os-row"><span>수량</span><span id="osSummaryQty">—</span></div>
+          <div class="os-row"><span>상품 금액</span><span id="osSummaryPrice">—</span></div>
+          <div class="os-row"><span>배송비</span><span id="osSummaryShip">₩3,000</span></div>
+          <div class="os-row total"><span>최종 결제 금액</span><span id="osSummaryTotal">—</span></div>
+        </div>
+
+        <button type="submit" class="submit-order-btn">주문 확정하기</button>
+      </form>
+    </div>
+
+    <!-- 주문 완료 -->
+    <div class="order-success" id="orderSuccess">
+      <div class="success-icon">🎉</div>
+      <h2>주문이 완료되었습니다!</h2>
+      <p id="successMsg">주문해 주셔서 감사합니다.<br>배송 정보는 입력하신 연락처로 안내드립니다.</p>
+      <a href="index.html" class="back-shopping-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        쇼핑 계속하기
+      </a>
+    </div>
+
+    <!-- 관련 상품 -->
+    <section class="related-section" id="relatedSection">
+      <h2 class="section-title">같은 카테고리 상품</h2>
+      <div class="hscroll-wrap">
+        <div class="hscroll-row" id="relatedGrid"></div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ── 토스트 ─────────────────────────────── -->
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span class="toast-icon">✓</span>
+  <span id="toastMsg"></span>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var products = [
+    { id:1,  name:"린넨 오버핏 셔츠",    cat:"의류",    emoji:"👕", image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80", price:32000,  original:45000,  discount:29, tags:["hot","new"],  popular:true,  recommend:false, desc:"고품질 린넨 소재로 제작된 오버핏 셔츠입니다. 통기성이 뛰어나 여름에도 시원하게 착용할 수 있으며, 와이드핏 디자인으로 어떤 체형에도 잘 어울립니다." },
+    { id:2,  name:"슬림 치노 팬츠",      cat:"의류",    emoji:"👖", image:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=80", price:48000,  original:65000,  discount:26, tags:["best"],       popular:true,  recommend:true,  desc:"클래식한 치노 팬츠를 슬림하게 재해석했습니다. 면 혼방 소재로 구김이 적고 활동성이 뛰어납니다. 캐주얼과 세미 포멀 모두 소화 가능한 다재다능한 아이템입니다." },
+    { id:3,  name:"미니멀 크로스백",     cat:"액세서리", emoji:"👜", image:"https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&w=700&q=80", price:67000,  original:89000,  discount:25, tags:["rec"],        popular:false, recommend:true,  desc:"군더더기 없는 미니멀 디자인의 크로스백입니다. 내구성 좋은 비건 가죽 소재를 사용했으며, 넉넉한 내부 공간으로 일상 필수품을 깔끔하게 수납할 수 있습니다." },
+    { id:4,  name:"실버 체인 네클리스",  cat:"액세서리", emoji:"📿", image:"https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?auto=format&fit=crop&w=700&q=80", price:24000,  original:0,      discount:0,  tags:["new"],        popular:false, recommend:true,  desc:"925 스털링 실버로 제작된 체인 네클리스입니다. 산화 방지 처리가 되어 오래 착용해도 변색되지 않습니다. 어떤 옷차림에도 자연스럽게 어울리는 데일리 주얼리입니다." },
+    { id:5,  name:"아로마 디퓨저",       cat:"생활용품", emoji:"🕯️", image:"https://images.unsplash.com/photo-1602874801006-e26fb3dffde9?auto=format&fit=crop&w=700&q=80", price:38000,  original:48000,  discount:21, tags:["rec"],        popular:true,  recommend:true,  desc:"천연 에센셜 오일을 사용한 프리미엄 아로마 디퓨저입니다. 은은한 향기가 공간 전체로 퍼져 스트레스 해소와 숙면에 도움을 줍니다. 인테리어 소품으로도 손색없는 세련된 디자인입니다." },
+    { id:6,  name:"유기농 그래놀라",     cat:"식품",    emoji:"🌾", image:"https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?auto=format&fit=crop&w=700&q=80", price:16500,  original:22000,  discount:25, tags:["hot"],        popular:true,  recommend:false, desc:"엄선된 유기농 귀리와 견과류, 드라이 과일을 황금 비율로 배합한 그래놀라입니다. 설탕 대신 천연 꿀로 달콤함을 더했으며, 우유나 요거트와 함께 즐기면 더욱 맛있습니다." },
+    { id:7,  name:"수분 세럼 30ml",      cat:"뷰티",    emoji:"🧴", image:"https://images.unsplash.com/photo-1620916566398-39f1143ab7be?auto=format&fit=crop&w=700&q=80", price:29000,  original:39000,  discount:26, tags:["best","rec"], popular:true,  recommend:true,  desc:"히알루론산과 나이아신아마이드를 고농도로 함유한 수분 세럼입니다. 피부 깊숙이 수분을 공급하고 피부 결을 정돈해줍니다. 모든 피부 타입에 사용 가능합니다." },
+    { id:8,  name:"무선 이어폰",         cat:"전자기기", emoji:"🎧", image:"https://images.unsplash.com/photo-1606220945770-b5b6c2c55bf1?auto=format&fit=crop&w=700&q=80", price:89000,  original:120000, discount:26, tags:["best"],       popular:true,  recommend:false, desc:"완전 무선 블루투스 이어폰입니다. 능동형 노이즈 캔슬링 기능으로 주변 소음을 효과적으로 차단하며, 한 번 충전으로 최대 8시간 연속 재생이 가능합니다. IPX5 방수 등급으로 운동 중에도 걱정 없이 착용할 수 있습니다." },
+    { id:9,  name:"코튼 후드티",         cat:"의류",    emoji:"🧥", image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80", price:55000,  original:72000,  discount:24, tags:["hot"],        popular:false, recommend:true,  desc:"100% 순면 소재의 프리미엄 후드티입니다. 도톰한 기모 안감으로 따뜻하게 착용할 수 있으며, 심플한 디자인으로 다양한 스타일링이 가능합니다." },
+    { id:10, name:"대나무 칫솔 세트",    cat:"생활용품", emoji:"🪥", image:"https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?auto=format&fit=crop&w=700&q=80", price:9900,   original:0,      discount:0,  tags:["new"],        popular:false, recommend:true,  desc:"지속 가능한 대나무 소재로 만든 친환경 칫솔 세트입니다. 4개입 구성으로 가족 모두가 사용할 수 있으며, 생분해 가능한 소재로 환경 부담을 줄였습니다." },
+    { id:11, name:"제주 녹차 선물 세트", cat:"식품",    emoji:"🍵", image:"https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=700&q=80", price:34000,  original:42000,  discount:19, tags:["rec"],        popular:false, recommend:true,  desc:"제주 청정 지역에서 재배된 최상급 녹차로 구성된 선물 세트입니다. 말차, 현미녹차, 우전 녹차 세 종류가 포함되어 있으며, 고급스러운 패키지로 선물하기에 안성맞춤입니다." },
+    { id:12, name:"포터블 충전기 20000", cat:"전자기기", emoji:"🔋", image:"https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?auto=format&fit=crop&w=700&q=80", price:42000,  original:55000,  discount:24, tags:["best"],       popular:true,  recommend:false, desc:"20,000mAh 대용량 보조배터리입니다. USB-C와 USB-A 두 포트를 동시에 사용할 수 있으며, 65W 고속 충전을 지원합니다. 항공기 반입 가능한 용량으로 여행 필수품입니다." },
+    { id:13, name:"비건 립스틱",         cat:"뷰티",    emoji:"💄", image:"https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=700&q=80", price:18000,  original:24000,  discount:25, tags:["new","rec"],  popular:false, recommend:true,  desc:"동물 성분을 일절 사용하지 않은 100% 비건 립스틱입니다. 식물성 원료로 만들어져 입술에 자극이 적고 촉촉한 발림성이 특징입니다. 발색력이 뛰어나 한 번 칠해도 선명한 색감이 오래 유지됩니다." },
+    { id:14, name:"스트라이프 머플러",   cat:"액세서리", emoji:"🧣", image:"https://images.unsplash.com/photo-1601924994987-69e26d50dc26?auto=format&fit=crop&w=700&q=80", price:21000,  original:28000,  discount:25, tags:["hot"],        popular:false, recommend:false, desc:"클래식한 스트라이프 패턴의 머플러입니다. 울 혼방 소재로 따뜻하면서도 가볍게 착용할 수 있습니다. 넉넉한 사이즈로 다양한 스타일링이 가능합니다." },
+    { id:15, name:"캐시미어 니트",       cat:"의류",    emoji:"🧶", image:"https://images.unsplash.com/photo-1434389677669-e08b4cac3105?auto=format&fit=crop&w=700&q=80", price:98000,  original:135000, discount:27, tags:["best"],       popular:true,  recommend:true,  desc:"최고급 캐시미어 100% 니트입니다. 부드럽고 따뜻한 착용감이 특징이며, 고급스러운 광택감이 어떤 자리에도 잘 어울립니다. 세탁 시 물세탁보다 드라이클리닝을 권장합니다." },
+    { id:16, name:"원목 핸드폰 거치대",  cat:"생활용품", emoji:"📱", image:"https://images.unsplash.com/photo-1512428559087-560fa5ceab42?auto=format&fit=crop&w=700&q=80", price:19000,  original:0,      discount:0,  tags:["new"],        popular:false, recommend:false, desc:"천연 원목으로 제작된 핸드폰 거치대입니다. 나무 결이 살아있는 자연스러운 디자인으로 책상 위 인테리어 효과도 있습니다. 대부분의 스마트폰 크기에 호환됩니다." },
+  ];
+
+  var SHIPPING_FEE = 3000;
+  var FREE_SHIPPING_MIN = 50000;
+
+  function fmt(n) { return "₩" + n.toLocaleString("ko-KR"); }
+
+  // ── 쿼리스트링에서 id 가져오기 ─────────────────
+  var params = new URLSearchParams(window.location.search);
+  var productId = Number(params.get("id"));
+  var product = products.find(function (p) { return p.id === productId; });
+
+  var qty = 1;
+
+  // ── 이미지 생성 (오프라인 대비) ─────────────────
+  function productImageData(p) {
+    var theme = {
+      "의류": ["#e0f2fe","#93c5fd","#1d4ed8"],
+      "액세서리": ["#faf5ff","#d8b4fe","#7e22ce"],
+      "생활용품": ["#f0fdf4","#86efac","#15803d"],
+      "식품": ["#fff7ed","#fdba74","#c2410c"],
+      "뷰티": ["#fdf2f8","#f9a8d4","#be185d"],
+      "전자기기": ["#f8fafc","#94a3b8","#334155"]
+    };
+    var colors = theme[p.cat] || ["#f3f4f6","#d1d5db","#374151"];
+    var title = p.name.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700">' +
+      '<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0%" stop-color="' + colors[0] + '"/><stop offset="100%" stop-color="' + colors[1] + '"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="700" height="700" fill="url(#bg)"/>' +
+      '<circle cx="590" cy="105" r="120" fill="#ffffff" opacity=".28"/>' +
+      '<rect x="145" y="130" width="410" height="410" rx="46" fill="#ffffff" opacity=".9"/>' +
+      '<text x="350" y="355" text-anchor="middle" dominant-baseline="middle" font-size="145">' + p.emoji + '</text>' +
+      '<rect x="170" y="485" width="360" height="76" rx="22" fill="#ffffff" opacity=".88"/>' +
+      '<text x="350" y="520" text-anchor="middle" font-family="Arial" font-size="29" font-weight="700" fill="' + colors[2] + '">' + title + '</text>' +
+      '</svg>';
+    return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+  }
+
+  // ── 상품이 없는 경우 ──────────────────────────
+  if (!product) {
+    document.getElementById("productDetail").innerHTML =
+      '<div class="not-found" style="grid-column:1/-1">' +
+      '<p>상품을 찾을 수 없습니다. <a href="index.html">목록으로 돌아가기</a></p></div>';
+    document.getElementById("relatedSection").style.display = "none";
+    document.getElementById("orderFormWrap").style.display = "none";
+    return;
+  }
+
+  // ── 브레드크럼 ────────────────────────────────
+  document.title = product.name + " — SIMPLESHOP";
+  document.getElementById("bcCat").textContent = product.cat;
+  document.getElementById("bcName").textContent = product.name;
+
+  // ── 태그 HTML ─────────────────────────────────
+  function tagHTML(tags) {
+    var map = { hot:"🔥 HOT", new:"✨ NEW", rec:"👍 추천", best:"⭐ BEST" };
+    var cls = { hot:"tag-hot", new:"tag-new", rec:"tag-rec", best:"tag-best" };
+    return tags.map(function (t) {
+      return '<span class="product-tag ' + (cls[t]||"") + '">' + (map[t]||t) + '</span>';
+    }).join("");
+  }
+
+  // ── 할인 절약 금액 ─────────────────────────────
+  function savingHTML(p) {
+    if (!p.discount) return "";
+    var saved = p.original - p.price;
+    return '<span class="pd-saving">' + fmt(saved) + ' 절약</span>';
+  }
+
+  // ── 상품 상세 렌더 ────────────────────────────
+  var fallbackImg = productImageData(product);
+  var imgSrc = product.image || fallbackImg;
+
+  var isFreeship = product.price >= FREE_SHIPPING_MIN;
+
+  document.getElementById("productDetail").innerHTML =
+    '<div class="pd-gallery">' +
+      '<div class="pd-main-img">' +
+        '<img id="mainImg" src="' + imgSrc + '" alt="' + product.name + '" onerror="this.onerror=null;this.src=\'' + fallbackImg + '\'">' +
+      '</div>' +
+    '</div>' +
+    '<div class="pd-info">' +
+      '<span class="pd-cat-badge">' + product.cat + '</span>' +
+      '<h1 class="pd-name">' + product.name + '</h1>' +
+      '<div class="pd-price-block">' +
+        (product.discount > 0 ? '<span class="pd-discount">-' + product.discount + '%</span>' : '') +
+        '<span class="pd-price">' + fmt(product.price) + '</span>' +
+        (product.original > 0 ? '<span class="pd-original">' + fmt(product.original) + '</span>' : '') +
+      '</div>' +
+      savingHTML(product) +
+      '<div class="pd-tags">' + tagHTML(product.tags) + '</div>' +
+      '<hr class="pd-divider">' +
+      '<p style="font-size:var(--text-base);line-height:1.8;color:var(--clr-text-sub)">' + (product.desc || "") + '</p>' +
+      '<hr class="pd-divider">' +
+      '<div class="pd-delivery-info">' +
+        '<div class="pd-delivery-row"><span class="label">배송</span><span class="value">1~3 영업일 이내 출고</span></div>' +
+        '<div class="pd-delivery-row"><span class="label">배송비</span><span class="value' + (isFreeship ? ' free' : '') + '">' + (isFreeship ? '무료' : '₩3,000 (5만원 이상 무료)') + '</span></div>' +
+        '<div class="pd-delivery-row"><span class="label">반품</span><span class="value">수령 후 7일 이내</span></div>' +
+      '</div>' +
+      '<div class="pd-qty-section">' +
+        '<span class="pd-qty-label">수량</span>' +
+        '<div class="pd-qty-control">' +
+          '<button class="pd-qty-btn" id="qtyMinus" aria-label="감소">−</button>' +
+          '<span class="pd-qty-num" id="qtyNum">1</span>' +
+          '<button class="pd-qty-btn" id="qtyPlus" aria-label="증가">+</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="pd-total-row">' +
+        '<span>총 상품 금액</span>' +
+        '<span class="pd-total-price" id="pdTotalPrice">' + fmt(product.price) + '</span>' +
+      '</div>' +
+      '<div class="pd-actions">' +
+        '<button class="pd-order-btn" id="pdOrderBtn">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>' +
+          '바로 주문하기' +
+        '</button>' +
+        '<button class="pd-cart-btn" id="pdCartBtn">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>' +
+          '장바구니 담기' +
+        '</button>' +
+      '</div>' +
+    '</div>';
+
+  // ── 수량 조절 ─────────────────────────────────
+  function updateQty() {
+    document.getElementById("qtyNum").textContent = qty;
+    document.getElementById("pdTotalPrice").textContent = fmt(product.price * qty);
+    updateOrderSummary();
+  }
+
+  document.getElementById("qtyMinus").addEventListener("click", function () {
+    if (qty > 1) { qty--; updateQty(); }
+  });
+  document.getElementById("qtyPlus").addEventListener("click", function () {
+    qty++;
+    updateQty();
+  });
+
+  // ── 주문 요약 업데이트 ────────────────────────
+  function updateOrderSummary() {
+    var sub = product.price * qty;
+    var ship = sub >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
+    document.getElementById("osSummaryName").textContent = product.name;
+    document.getElementById("osSummaryQty").textContent = qty + "개";
+    document.getElementById("osSummaryPrice").textContent = fmt(sub);
+    document.getElementById("osSummaryShip").textContent = ship === 0 ? "무료" : fmt(ship);
+    document.getElementById("osSummaryTotal").textContent = fmt(sub + ship);
+  }
+  updateOrderSummary();
+
+  // ── 토스트 ───────────────────────────────────
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = document.getElementById("toast");
+    document.getElementById("toastMsg").textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+  }
+
+  // ── 장바구니 담기 ─────────────────────────────
+  document.getElementById("pdCartBtn").addEventListener("click", function () {
+    var key = "simpleshop_cart";
+    var cart = JSON.parse(localStorage.getItem(key) || "[]");
+    var existing = cart.find(function (c) { return c.id === product.id; });
+    if (existing) { existing.qty += qty; }
+    else { cart.push({ id: product.id, name: product.name, price: product.price, emoji: product.emoji, image: product.image, qty: qty }); }
+    localStorage.setItem(key, JSON.stringify(cart));
+    showToast(product.name + " " + qty + "개를 장바구니에 담았습니다.");
+  });
+
+  // ── 바로 주문하기 → 주문 폼 표시 ─────────────
+  document.getElementById("pdOrderBtn").addEventListener("click", function () {
+    var wrap = document.getElementById("orderFormWrap");
+    wrap.classList.add("visible");
+    updateOrderSummary();
+    wrap.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ── 결제 수단 토글 ────────────────────────────
+  document.getElementById("paymentOptions").addEventListener("click", function (e) {
+    var opt = e.target.closest(".payment-opt");
+    if (!opt) return;
+    document.querySelectorAll(".payment-opt").forEach(function (o) { o.classList.remove("selected"); });
+    opt.classList.add("selected");
+    opt.querySelector("input").checked = true;
+  });
+
+  // ── 주문 폼 제출 ──────────────────────────────
+  document.getElementById("orderForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name  = document.getElementById("orderName").value.trim();
+    var phone = document.getElementById("orderPhone").value.trim();
+    var addr  = document.getElementById("orderAddr").value.trim();
+    if (!name || !phone || !addr) {
+      showToast("필수 항목을 모두 입력해 주세요.");
+      return;
+    }
+    var payment = document.querySelector('.payment-opt.selected .pay-label').textContent;
+    var sub = product.price * qty;
+    var ship = sub >= FREE_SHIPPING_MIN ? 0 : SHIPPING_FEE;
+    document.getElementById("orderFormWrap").style.display = "none";
+    document.getElementById("relatedSection").style.display = "none";
+    var success = document.getElementById("orderSuccess");
+    document.getElementById("successMsg").innerHTML =
+      name + "님, 주문해 주셔서 감사합니다!<br>" +
+      "<strong>" + product.name + " " + qty + "개</strong> · 총 " + fmt(sub + ship) + " (" + payment + ")<br>" +
+      "배송 정보는 " + phone + "으로 안내드립니다.";
+    success.classList.add("visible");
+    success.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ── 관련 상품 ─────────────────────────────────
+  var related = products.filter(function (p) { return p.cat === product.cat && p.id !== product.id; }).slice(0, 8);
+  var relatedGrid = document.getElementById("relatedGrid");
+  if (!related.length) {
+    document.getElementById("relatedSection").style.display = "none";
+  } else {
+    relatedGrid.innerHTML = related.map(function (p) {
+      var fb = productImageData(p);
+      var src = p.image || fb;
+      var priceHtml = p.discount > 0
+        ? '<span class="product-discount">-' + p.discount + '%</span> <span class="product-price">' + fmt(p.price) + '</span>'
+        : '<span class="product-price">' + fmt(p.price) + '</span>';
+      var tagMap = { hot:"🔥 HOT", new:"✨ NEW", rec:"👍 추천", best:"⭐ BEST" };
+      var tagCls = { hot:"tag-hot", new:"tag-new", rec:"tag-rec", best:"tag-best" };
+      var tagsHtml = p.tags.map(function (t) {
+        return '<span class="product-tag ' + (tagCls[t]||"") + '">' + (tagMap[t]||t) + '</span>';
+      }).join("");
+      return '<div class="product-card" onclick="window.location.href=\'product.html?id=' + p.id + '\'" style="cursor:pointer">' +
+        '<div class="thumb-wrap">' +
+          '<img src="' + src + '" alt="' + p.name + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fb + '\'">' +
+          '<div class="card-overlay"><span class="card-view-btn">자세히 보기</span></div>' +
+        '</div>' +
+        '<div class="product-info">' +
+          '<div class="product-category">' + p.cat + '</div>' +
+          '<div class="product-name">' + p.name + '</div>' +
+          '<div class="product-price-row">' + priceHtml + '</div>' +
+          '<div class="product-tag-row">' + tagsHtml + '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+})();
+</script>
+</body>
+</html>

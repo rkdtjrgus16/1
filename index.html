@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SIMPLESHOP — 깔끔한 쇼핑</title>
+  <title>SIMPLESHOP — 여름 컬렉션</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -12,7 +12,7 @@
 <header>
   <div class="container">
     <div class="header-inner">
-      <a href="#" class="logo">SIMPLE<span>SHOP</span></a>
+      <a href="index.html" class="logo">SIMPLE<span>SHOP</span></a>
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="상품명, 카테고리 검색…" aria-label="상품 검색" />
         <button type="button" aria-label="검색">
@@ -52,54 +52,98 @@
 
 <!-- ── 히어로 배너 ────────────────────────── -->
 <section class="hero" aria-label="메인 배너">
-  <div class="container">
+  <div class="ocean-waves" aria-hidden="true">
+    <div class="wave-track wave-track--1">
+      <svg class="wave-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(255,255,255,0.22)" d="M0,36 Q300,12 600,36 T1200,36 L1200,72 L0,72z"/></svg>
+      <svg class="wave-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(255,255,255,0.22)" d="M0,36 Q300,12 600,36 T1200,36 L1200,72 L0,72z"/></svg>
+    </div>
+    <div class="wave-track wave-track--2">
+      <svg class="wave-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(224,242,254,0.35)" d="M0,40 Q280,8 600,40 T1200,40 L1200,72 L0,72z"/></svg>
+      <svg class="wave-svg" viewBox="0 0 1200 72" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(224,242,254,0.35)" d="M0,40 Q280,8 600,40 T1200,40 L1200,72 L0,72z"/></svg>
+    </div>
+    <div class="wave-track wave-track--3">
+      <svg class="wave-svg" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(186,230,253,0.45)" d="M0,44 Q320,14 600,44 T1200,44 L1200,80 L0,80z"/></svg>
+      <svg class="wave-svg" viewBox="0 0 1200 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg"><path fill="rgba(186,230,253,0.45)" d="M0,44 Q320,14 600,44 T1200,44 L1200,80 L0,80z"/></svg>
+    </div>
+    <div class="wave-shine" aria-hidden="true"></div>
+  </div>
+  <div class="water-splash-layer" aria-hidden="true">
+    <div class="splash-hub splash-hub--1">
+      <span class="splash-drop"></span>
+      <span class="splash-ring"></span>
+      <span class="splash-ring splash-ring--2"></span>
+      <span class="splash-fleck splash-fleck--1"></span>
+      <span class="splash-fleck splash-fleck--2"></span>
+      <span class="splash-fleck splash-fleck--3"></span>
+      <span class="splash-fleck splash-fleck--4"></span>
+    </div>
+    <div class="splash-hub splash-hub--2">
+      <span class="splash-drop"></span>
+      <span class="splash-ring"></span>
+      <span class="splash-ring splash-ring--2"></span>
+      <span class="splash-fleck splash-fleck--1"></span>
+      <span class="splash-fleck splash-fleck--2"></span>
+      <span class="splash-fleck splash-fleck--3"></span>
+    </div>
+    <div class="splash-hub splash-hub--3">
+      <span class="splash-drop"></span>
+      <span class="splash-ring"></span>
+      <span class="splash-ring splash-ring--2"></span>
+      <span class="splash-fleck splash-fleck--1"></span>
+      <span class="splash-fleck splash-fleck--4"></span>
+    </div>
+    <div class="splash-surface-ripple splash-surface-ripple--a"></div>
+    <div class="splash-surface-ripple splash-surface-ripple--b"></div>
+    <div class="splash-surface-ripple splash-surface-ripple--c"></div>
+  </div>
+  <div class="container hero-container">
     <div class="hero-inner">
       <div class="hero-text">
         <div class="hero-eyebrow">
           <span class="dot"></span>
-          2026 Spring/Summer
+          여름 시즌 · SUMMER 2026
         </div>
-        <h1>깔끔하게 고른다,<br><em>마음에 드는 것만</em></h1>
-        <p class="hero-desc">불필요한 것은 걷어내고<br>당신이 원하는 상품만 선명하게.</p>
+        <h1>시원하게 고른다,<br><em>여름에 어울리는 것만</em></h1>
+        <p class="hero-desc">가볍고 산뜻한 소재와 시즌 컬러로<br>한여름에도 편안한 쇼핑을 선명하게.</p>
         <div class="hero-cta-row">
           <a href="#all-products" class="btn-primary">
-            지금 쇼핑하기
+            여름 쇼핑하기
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
               <path d="M5 12h14M12 5l7 7-7 7"/>
             </svg>
           </a>
-          <a href="#popular" class="btn-ghost">인기 상품 보기</a>
+          <a href="#popular" class="btn-ghost">인기 여름템 보기</a>
         </div>
         <div class="hero-stats">
-          <div class="hero-stat"><strong>16+</strong><span>상품</span></div>
+          <div class="hero-stat"><strong>16+</strong><span>여름 상품</span></div>
           <div class="hero-stat"><strong>5만↑</strong><span>무료배송</span></div>
-          <div class="hero-stat"><strong>7일</strong><span>무료반품</span></div>
+          <div class="hero-stat"><strong>7일</strong><span>간편 반품</span></div>
         </div>
       </div>
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-promo-card">
-          <div class="icon">🎧</div>
+          <div class="icon">👕</div>
           <div class="info">
-            <strong>무선 이어폰</strong>
-            <span>전자기기 베스트셀러</span>
+            <strong>린넨 오버핏 셔츠</strong>
+            <span>시원한 여름 의류</span>
           </div>
-          <span class="badge-right">-26%</span>
-        </div>
-        <div class="hero-promo-card">
-          <div class="icon">🧥</div>
-          <div class="info">
-            <strong>캐시미어 니트</strong>
-            <span>의류 TOP 랭킹 1위</span>
-          </div>
-          <span class="badge-right">-27%</span>
+          <span class="badge-right">-29%</span>
         </div>
         <div class="hero-promo-card">
           <div class="icon">🧴</div>
           <div class="info">
             <strong>수분 세럼 30ml</strong>
-            <span>뷰티 추천 상품</span>
+            <span>뜨거운 날씨 케어</span>
           </div>
-          <span class="badge-right">NEW</span>
+          <span class="badge-right">-26%</span>
+        </div>
+        <div class="hero-promo-card">
+          <div class="icon">🕶️</div>
+          <div class="info">
+            <strong>여름 액세서리</strong>
+            <span>선글라스 · 모자</span>
+          </div>
+          <span class="badge-right">HOT</span>
         </div>
       </div>
     </div>
